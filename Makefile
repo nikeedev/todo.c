@@ -1,13 +1,16 @@
 CC := cc
 CCFLAGS := -Wall -ggdb
+LDFLAGS := $(shell pkg-config --libs sqlite3)
+
+SRCS := $(wildcard src/*.c)
 
 .PHONY: all clean
 
 all: run
 
-todo: src/todo.c
+todo: $(SRCS)
 	@mkdir -p build
-	$(CC) $(CCFLAGS) src/todo.c -o todo $(LDFLAGS)
+	$(CC) $(CCFLAGS) $(SRCS) -o todo $(LDFLAGS)
 
 run: todo
 	@./todo
