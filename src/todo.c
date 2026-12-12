@@ -33,16 +33,9 @@ sqlite3* init_db(char* loc) {
 }
 
 
-static int callback(void *a_param, int argc, char **argv, char **column){
-    int todos = 0;
-
-    for (int i = 0; i < (int)(argc/3); i++) {
-        printf("id: %s, title: %s, desc: %s\n", argv[i], argv[i+1], argv[i+2]);
-        todos++;
-    }
-
-    printf("\n\n%d todo's in DB\n", todos);
-
+static int callback(void *Todo, int argc, char **argv, char **column){
+    printf("id: %s, title: %s, desc: %s (argc: %d)\n", argv[0], argv[1], argv[2], argc);
+     
     return 0;
 }
 
@@ -50,12 +43,29 @@ Todo* todo_get_all(sqlite3* db) {
     int rc;
     char* err = 0;
 
-    rc = sqlite3_exec(db, "SELECT * FROM todos", callback, 0, &err);
+    Todo* todos = calloc(20, sizeof(Todo));
 
-    if (rc != SQLITE_OK) {
-        fprintf(stderr, "SQL error: %s\n", err);
-        sqlite3_free(err);
+    sqlite3_stmt *stmt;
+    const char *sql = "SELECT * FROM todos;";
+
+    if (sqlite3_prepare_v2(db, sql, -1, &stmt, NULL) != SQLITE_OK) {
+        return NULL;
     }
+
+    int i = 0;
+    while (sqlite3_step(stmt) == SQLITE_ROW) {
+        int id = sqlite3_column_int(stmt, 0);
+        const unsigned char* title = sqlite3_column_text(stmt, 1);  
+        const unsigned char* desc = sqlite3_column_text(stmt, 2);
+
+        todos[i] = (Todo){id, title ? strdup((const char*)title) : NULL, desc ? strdup((const char*)desc) : NULL};
+
+        i++;
+    }
+    
+    sqlite3_finalize(stmt); // Clean up 
+    
+    return todos;
 }
 
 Todo todo_get(sqlite3* db, char* id) {

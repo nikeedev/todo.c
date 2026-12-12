@@ -18,6 +18,9 @@
 
 #include <stdint.h> 
 #include <stdio.h> 
+#include <malloc.h>
+#include <string.h> 
+
 #include <sqlite3.h>
 
 typedef struct {

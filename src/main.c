@@ -15,11 +15,8 @@
 //  along with this program (LICENSE).  If not, see <https://www.gnu.org/licenses/>.
 // 
 
-#include <stdio.h>
-#include <string.h>
 #include <unistd.h>
 #include <limits.h>
-#include <string.h>
 
 #include "todo.h"
 
@@ -58,7 +55,15 @@ int main(int argc, char** argv) {
 
     if (strcmp(argv[1], "list") == 0) {
         Todo* todos = todo_get_all(db);
+        
 
+        for (int i = 0; todos[i].title != NULL; i++) {
+            printf(" [%d] %s\n", todos[i].id, todos[i].title);
+
+            free(todos[i].title);
+        }
+        
+        free(todos);
     }
     else if (strcmp(argv[1], "done") == 0) {
         int todo = todo_done(db, argv[2]);
