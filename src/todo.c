@@ -16,12 +16,28 @@
 // 
 
 #include <stdio.h>
+#include <string.h> 
+#include "helper.h"
 
 int main(int argc, char** argv) {
     if (argc < 2) {
-        printf("todo.c - by nikeedev @ 2026\nUsage: %s <command> [task]\n", argv[0]);
+        printf("%s: no command provided", argv[0]);  
+        printf("\nCommands: \n\t<task_id>: prints out the contents of the task with the provided ID.\n\tlist: lists all to-do's (including done ones)\n\tdone <task_id>: marks task_id as done.\n\tredo <task_id>: remarks task_id as a normal to-do.");
         return 0;
     }
+    
+    if (strcmp(argv[1], "list") == 0) {
+        Todo* todos;
+    }
+    else if (strcmp(argv[1], "done") == 0) {
+        Todo todo = {0};
+    }
+    else if (strcmp(argv[1], "redo") == 0) {
+        Todo todo = {0};
+    } else {
+        printf("id provided: %s\n", argv[1]);
+    }
+ 
 
     return 0;
 }

@@ -10,7 +10,7 @@ todo: src/todo.c
 	$(CC) $(CCFLAGS) src/todo.c -o todo $(LDFLAGS)
 
 run: todo
-	./todo
+	@./todo
 
 clean:
 	rm ./todo
