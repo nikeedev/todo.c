@@ -1,0 +1,3 @@
+- Add support for getting, and doneing/redoing tasks
+- Add opportunity to add new tasks:
+ - `todo add "Fix washing machine"`, that opens vim where you can type in the description

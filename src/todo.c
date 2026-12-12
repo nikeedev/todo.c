@@ -57,8 +57,9 @@ Todo* todo_get_all(sqlite3* db) {
         int id = sqlite3_column_int(stmt, 0);
         const unsigned char* title = sqlite3_column_text(stmt, 1);  
         const unsigned char* desc = sqlite3_column_text(stmt, 2);
+        int done = sqlite3_column_int(stmt, 3);
 
-        todos[i] = (Todo){id, title ? strdup((const char*)title) : NULL, desc ? strdup((const char*)desc) : NULL};
+        todos[i] = (Todo){id, title ? strdup((const char*)title) : NULL, desc ? strdup((const char*)desc) : NULL, done};
 
         i++;
     }

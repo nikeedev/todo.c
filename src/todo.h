@@ -27,6 +27,7 @@ typedef struct {
     uint8_t id;
     char* title;
     char* desc;
+    bool done;
 } Todo;
 
 sqlite3* init_db(char* loc);

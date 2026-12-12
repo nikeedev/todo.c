@@ -58,7 +58,11 @@ int main(int argc, char** argv) {
         
 
         for (int i = 0; todos[i].title != NULL; i++) {
-            printf(" [%d] %s\n", todos[i].id, todos[i].title);
+            if (!todos[i].done)
+                printf(" [%d] %s \n", todos[i].id, todos[i].title);
+            else 
+                printf(" [%d] %s [DONE]\n", todos[i].id, todos[i].title);
+
 
             free(todos[i].title);
         }
