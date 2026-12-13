@@ -1,8 +1,20 @@
 # todo.c
 
+## Building from source: Linux
+
+```bash
+$ make todo
+$ ./todo
+ [1] Do the home chores
+ [3] Do more home chores
+ [34] Calm down, it is weekend
+```
+
+Append this program to your $PATH equivalent (e.g. ```fish_add_path($HOME/dev/todo.c/todo)```)
+
 Here is a small UX walkthrough, it will be roughly like this, but it will be obviously done changes to make it more informative and sleek:
 ```
-$ todo list
+$ todo
  [1] Do the home chores
  [3] Do more home chores
  [34] Calm down, it is weekend
