@@ -43,9 +43,9 @@ int main(int argc, char** argv) {
     // ...
     #elif defined(__unix__) // For linux
     char path[PATH_MAX];
-    ssize_t len = readlink("/proc/self/exe", path, sizeof(path) - 1);
+    ssize_t len = readlink("/proc/self/exe", path, sizeof(path) - sizeof(char));
 
-    if (len == (ssize_t)-1) {
+    if (len == -1) {
         printf("error: could not retrieve current executable's location.\n");
         return 0;
     }
@@ -54,11 +54,14 @@ int main(int argc, char** argv) {
 
 
     char loc[PATH_MAX];
-    sprintf(loc, "%.*s/todos.db", (int)(strlen(path) - strlen(argv[0]) + 1), path);
+    sprintf(loc, "%.*s/todos.db", (int)(strlen(path) - 5), path);
 
 #else
     char* loc = "/home/nikee/dev/todo.c/todos.db";
-#endif
+#endif 
+    #ifdef debug
+        printf("loc: %s\n", loc);
+    #endif
 
     /// main DB and argument parsing:
 
