@@ -1,5 +1,5 @@
 CC := cc
-CCFLAGS := -D_POSIX_C_SOURCE=200809L -Wall -Wextra -ggdb -std=c11 
+CCFLAGS := -D_POSIX_C_SOURCE=200809L -Wall -Wextra -ggdb -std=c99
 LDFLAGS := -lc $(shell pkg-config --libs sqlite3) 
 
 SRCS := $(wildcard src/*.c)
