@@ -15,26 +15,33 @@
 //  along with this program (LICENSE).  If not, see <https://www.gnu.org/licenses/>.
 // 
 
-#include <unistd.h>
-#include <limits.h>
+// #define debug
+
+#include <ctype.h>
 
 #include "todo.h"
 
-int main(int argc, char** argv) {
-    if (argc < 2) {
-        printf("%s: no command provided", argv[0]);  
-        printf("\nCommands: \n\t<task_id>: prints out the contents of the task with the provided ID.\n\tlist: lists all to-do's (including done ones)\n\tdone <task_id>: marks task_id as done.\n\tredo <task_id>: remarks task_id as a normal to-do.");
-        return 0;
+bool isNumber(char* text) {
+    
+    int c = 0;
+    int i = 0;
+    while (text[i] != '\0') {
+        if (isdigit(text[i])) c++;
+
+        i++;
     }
 
+    return c == i;
+}
 
+int main(int argc, char** argv) {
+#ifndef debug 
 
-
-#if defined(__WINDOWS__)
+    #if defined(__WINDOWS__)
     // https://learn.microsoft.com/en-us/windows/win32/api/libloaderapi/nf-libloaderapi-getmodulefilenamea
     // Something with GetModuleFileName()
     // ...
-#elif defined(__unix__) // For linux
+    #elif defined(__unix__) // For linux
     char path[PATH_MAX];
     ssize_t len = readlink("/proc/self/exe", path, sizeof(path) - 1);
 
@@ -43,20 +50,27 @@ int main(int argc, char** argv) {
         return 0;
     }
     path[len] = '\0';
-#endif
+    #endif
+
 
     char loc[PATH_MAX];
     sprintf(loc, "%.*s/todos.db", (int)(strlen(path) - strlen(argv[0]) + 1), path);
 
+#else
+    char* loc = "/home/nikee/dev/todo.c/todos.db";
+#endif
+
+    /// main DB and argument parsing:
+
     sqlite3* db = init_db(loc); 
     if (db == NULL)
         return -1;
+    
+    int tasks_len = 0;
+    Todo* todos = todo_get_all(db, &tasks_len);
 
 
-    if (strcmp(argv[1], "list") == 0) {
-        Todo* todos = todo_get_all(db);
-        
-
+    if (argc == 1) {
         for (int i = 0; todos[i].title != NULL; i++) {
             if (!todos[i].done)
                 printf(" [%d] %s \n", todos[i].id, todos[i].title);
@@ -68,17 +82,58 @@ int main(int argc, char** argv) {
         }
         
         free(todos);
-    }
-    else if (strcmp(argv[1], "done") == 0) {
-        int todo = todo_done(db, argv[2]);
-    }
-    else if (strcmp(argv[1], "redo") == 0) {
-        int todo = todo_redo(db, argv[2]);
+    } else if (!strcmp(argv[1], "done") && isNumber(argv[2])) {
+        int status = todo_done(db, argv[2]);
+            
+        if (status != -1) {
+            printf("Marked %s as done\n", argv[2]);
+        }
+    } else if (!strcmp(argv[1], "undo") && isNumber(argv[2])) {
+        int status = todo_undo(db, argv[2]);
+    
+        if (status != -1) {
+            printf("Marked %s as undone\n", argv[2]);
+        }
+    } else if (!strcmp(argv[1], "add")) {
+        uint64_t id = todo_add(db, argv[2]);
+        
+        if (id != (unsigned long)-1) {
+            printf("Created task with ID %ld\n", id);
+        }
+    } else if (argc == 2 && isNumber(argv[1])) {
+        #ifdef debug 
+        printf("id provided: %s\n", argv[1]); 
+        #endif
 
-    } else {
-        printf("id provided: %s\n", argv[1]);
+        // Check if the ID exist
+        bool found = is_id_in_db(db, argv[1]);
+        if (!found) {
+            printf("%s: Task ID %s does not exist in the DB.\n", argv[0], argv[1]);
+            return 0;
+        }
+
         Todo todo = todo_get(db, argv[1]);
+        
+        char* time = ctime(&todo.timestamp);
+        
+        char done[7] = "";
+        if (todo.done) {
+            sprintf(done, "[DONE]");
+        }
+        
+        printf("[%d] %s %s\n  %s\n%s\n", todo.id, todo.title, done, time, todo.desc);
+        
+        free(todo.title);
+        free(todo.desc);
+    } else {
+        // printf("%s: \"%s\" is not a valid command.\n", argv[0], argv[1]);
+        printf("Commands: \
+                \n\t(nothing): lists all of the current and done tasks\
+                \n\t<task_id>: prints out the contents of the task with the provided ID.\
+                \n\tdone <task_id>: marks task_id as done.\
+                \n\tundo <task_id>: marks task_id as undone.\
+                \n\tadd <task_title>: opens vim where you can type in the description\n");
     }
- 
+
     return 0;
 }

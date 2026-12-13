@@ -1,0 +1,3 @@
+v1.0.0: First release
+ - Basic To-Do app, tasks stored on a DB.
+

@@ -20,21 +20,35 @@
 #include <stdio.h> 
 #include <malloc.h>
 #include <string.h> 
+#include <stdbool.h> 
+#include <linux/limits.h>
+#include <time.h>
+#include <stdlib.h>
+#include <unistd.h> 
+#include <errno.h>
+#include <sys/wait.h>
 
 #include <sqlite3.h>
+
+#define MAX_STRING_SIZE 2048
 
 typedef struct {
     uint8_t id;
     char* title;
     char* desc;
     bool done;
+    time_t timestamp;
 } Todo;
 
 sqlite3* init_db(char* loc);
 
-Todo* todo_get_all(sqlite3* db); 
+Todo* todo_get_all(sqlite3* db, int* tasks_len); 
 Todo todo_get(sqlite3* db, char* id);
 
 int todo_done(sqlite3* db, char* id);
-int todo_redo(sqlite3* db, char* id);
+int todo_undo(sqlite3* db, char* id);
+
+uint64_t todo_add(sqlite3* db, char* title);
+
+bool is_id_in_db(sqlite3* db, char* id);
 
