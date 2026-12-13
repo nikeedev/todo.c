@@ -2,6 +2,10 @@
 
 ## Building from source: Linux
 
+Dependencies:
+* sqlite3
+* posix libs (should be pre-installed with most linux distributions, but you never know)
+
 ```bash
 $ make todo
 $ ./todo
