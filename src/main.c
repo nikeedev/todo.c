@@ -85,25 +85,81 @@ int main(int argc, char** argv) {
         }
         
         free(todos);
-    } else if (!strcmp(argv[1], "done") && isNumber(argv[2])) {
+    } else if (!strcmp(argv[1], "done") && argc > 2) {
+        if (!isNumber(argv[2])) {
+            printf("Commands: \
+                \n\t(nothing): lists all of the current and done tasks.\
+                \n\t<task_id>: prints out the contents of the task with the provided ID.\
+                \n\tdone <task_id>: marks task_id as done.\
+                \n\tundo <task_id>: marks task_id as undone.\
+                \n\tadd <task_title>: opens vim where you can type in the description.\
+                \n\trm <task_id>: removes the task from the list.\n");
+            return 0;
+        }
+
         int status = todo_done(db, argv[2]);
             
         if (status != -1) {
             printf("Marked %s as done\n", argv[2]);
         }
-    } else if (!strcmp(argv[1], "undo") && isNumber(argv[2])) {
+    } else if (!strcmp(argv[1], "undo") && argc > 2) {
+        if (!isNumber(argv[2])) {
+            printf("Commands: \
+                \n\t(nothing): lists all of the current and done tasks.\
+                \n\t<task_id>: prints out the contents of the task with the provided ID.\
+                \n\tdone <task_id>: marks task_id as done.\
+                \n\tundo <task_id>: marks task_id as undone.\
+                \n\tadd <task_title>: opens vim where you can type in the description.\
+                \n\trm <task_id>: removes the task from the list.\n");
+            return 0;
+        }
+
         int status = todo_undo(db, argv[2]);
     
         if (status != -1) {
             printf("Marked %s as undone\n", argv[2]);
         }
     } else if (!strcmp(argv[1], "add")) {
-        uint64_t id = todo_add(db, argv[2]);
+        int64_t id = todo_add(db, argv[2]);
         
-        if (id != (unsigned long)-1) {
+        if (id != -1) {
             printf("Created task with ID %ld\n", id);
         }
-    } else if (argc == 2 && isNumber(argv[1])) {
+    } else if (!strcmp(argv[1], "rm") && argc > 2) {
+        if (!isNumber(argv[2])) {
+            printf("Commands: \
+                \n\t(nothing): lists all of the current and done tasks.\
+                \n\t<task_id>: prints out the contents of the task with the provided ID.\
+                \n\tdone <task_id>: marks task_id as done.\
+                \n\tundo <task_id>: marks task_id as undone.\
+                \n\tadd <task_title>: opens vim where you can type in the description.\
+                \n\trm <task_id>: removes the task from the list.\n");
+            return 0;
+        }
+ 
+
+        bool found = is_id_in_db(db, argv[2]);
+        if (!found) {
+            printf("%s: Task ID %s does not exist in the DB.\n", argv[0], argv[2]);
+            return 0;
+        }
+
+        int status = todo_remove(db, argv[2]);
+
+        if (status != -1) {
+            printf("Removed task ID %s\n", argv[2]);
+        }
+    } else if (argc == 2) {
+        if (!isNumber(argv[1])) {
+            printf("Commands: \
+                \n\t(nothing): lists all of the current and done tasks.\
+                \n\t<task_id>: prints out the contents of the task with the provided ID.\
+                \n\tdone <task_id>: marks task_id as done.\
+                \n\tundo <task_id>: marks task_id as undone.\
+                \n\tadd <task_title>: opens vim where you can type in the description.\
+                \n\trm <task_id>: removes the task from the list.\n");
+            return 0;
+        }
         #ifdef debug 
         printf("id provided: %s\n", argv[1]); 
         #endif
@@ -131,11 +187,12 @@ int main(int argc, char** argv) {
     } else {
         // printf("%s: \"%s\" is not a valid command.\n", argv[0], argv[1]);
         printf("Commands: \
-                \n\t(nothing): lists all of the current and done tasks\
+                \n\t(nothing): lists all of the current and done tasks.\
                 \n\t<task_id>: prints out the contents of the task with the provided ID.\
                 \n\tdone <task_id>: marks task_id as done.\
                 \n\tundo <task_id>: marks task_id as undone.\
-                \n\tadd <task_title>: opens vim where you can type in the description\n");
+                \n\tadd <task_title>: opens vim where you can type in the description.\
+                \n\trm <task_id>: removes the task from the list.\n");
     }
 
     return 0;

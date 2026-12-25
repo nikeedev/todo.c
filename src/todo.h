@@ -48,7 +48,9 @@ Todo todo_get(sqlite3* db, char* id);
 int todo_done(sqlite3* db, char* id);
 int todo_undo(sqlite3* db, char* id);
 
-uint64_t todo_add(sqlite3* db, char* title);
+int todo_remove(sqlite3* db, char* id);
+
+int64_t todo_add(sqlite3* db, char* title);
 
 bool is_id_in_db(sqlite3* db, char* id);
 

@@ -139,7 +139,25 @@ int todo_undo(sqlite3* db, char* id) {
     }
 }
 
-uint64_t todo_add(sqlite3* db, char* title) {
+int todo_remove(sqlite3* db, char* id) {
+    int rc;
+    char* err = 0;
+
+    char sql[128];
+    sprintf(sql, "DELETE FROM todos WHERE id = %d", atoi(id));
+
+    rc = sqlite3_exec(db, sql, NULL, 0, &err);
+    if(rc != SQLITE_OK){
+        fprintf(stderr, "SQL error: %s\n", err);
+        sqlite3_free(err);
+        return -1;
+    }
+
+    return 0;
+}
+
+
+int64_t todo_add(sqlite3* db, char* title) {
     time_t current_time = time(0);
 
     char template[] = "/tmp/todoc.XXXXXX";
@@ -194,8 +212,6 @@ uint64_t todo_add(sqlite3* db, char* title) {
     // printf("%s", desc);
 
     unlink(template);
-
-
 
     sqlite3_stmt* stmt;
     char* sql = "INSERT INTO todos (title, desc, done, timestamp) VALUES (?,?,0,?)"; 
